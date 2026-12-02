@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import AppShell from '../components/AppShell';
+import ThemeToggle from '../components/ThemeToggle';
 import {
 	COUNTRIES,
 	LAST_CHECKED,
@@ -100,9 +101,10 @@ function PublicShell({ children }: { children: ReactNode }) {
 					>
 						csoc
 					</Link>
-					<Link to="/login" className="text-sm">
-						Log in
-					</Link>
+					<div className="flex items-center gap-4 text-sm">
+						<ThemeToggle />
+						<Link to="/login">Log in</Link>
+					</div>
 				</div>
 			</header>
 			<main className="mx-auto w-full max-w-7xl px-6 py-10 md:px-10 md:py-12">

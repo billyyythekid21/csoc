@@ -1,18 +1,29 @@
 @import 'tailwindcss';
 
 :root {
-	--bg: #f4f6f8;
-	--surface: #ffffff;
-	--text: #14171c;
-	--muted: #5d6570;
-	--border: #dce1e7;
-	--accent: #2a55c5;
-	--accent-hover: #2146a8;
-	--danger: #c0362c;
+	/* Follows the OS setting unless data-theme on <html> forces one (see ThemeToggle). */
+	color-scheme: light dark;
+	--bg: light-dark(#f4f6f8, #0f1216);
+	--surface: light-dark(#ffffff, #171b21);
+	--text: light-dark(#14171c, #e6e9ee);
+	--muted: light-dark(#5d6570, #9aa3ae);
+	--border: light-dark(#dce1e7, #2a313a);
+	--accent: light-dark(#2a55c5, #4c74e6);
+	--accent-hover: light-dark(#2146a8, #3f65d3);
+	--on-accent: #ffffff;
+	--danger: light-dark(#c0362c, #f07167);
 	--font-body:
 		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
 		sans-serif;
 	--font-display: var(--font-body);
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
 }
 
 @layer base {
@@ -71,7 +82,7 @@
 
 	.btn-primary {
 		background: var(--accent);
-		color: #fff;
+		color: var(--on-accent);
 	}
 
 	.btn-primary:hover:not(:disabled) {
@@ -80,7 +91,7 @@
 
 	.btn-ink {
 		background: var(--text);
-		color: #fff;
+		color: var(--bg);
 	}
 
 	.btn-ink:hover:not(:disabled) {

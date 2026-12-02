@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
 
 interface AuthLayoutProps {
 	title: string;
@@ -19,7 +20,10 @@ function AuthLayout({
 	return (
 		<div className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
 			<div className="w-full max-w-sm">
-				<p className="mb-10 text-lg font-bold">csoc</p>
+				<div className="mb-10 flex items-center justify-between">
+					<p className="text-lg font-bold">csoc</p>
+					<ThemeToggle />
+				</div>
 
 				<h1 className="font-display text-2xl font-semibold">{title}</h1>
 				{subtitle && <p className="muted mt-1">{subtitle}</p>}

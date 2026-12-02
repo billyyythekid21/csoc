@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
 
 const links = [
 	{ to: '/', label: 'Home', end: true },
@@ -52,6 +53,7 @@ function AppShell({ children }: { children: ReactNode }) {
 						))}
 					</nav>
 					<div className="ml-auto flex items-center gap-4 text-sm">
+						<ThemeToggle />
 						<NavLink to="/profile" className={linkClass}>
 							Profile
 						</NavLink>
