@@ -35,7 +35,7 @@ pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requiremen
 ## Environment
 
 `backend/app/main.py` loads the root `.env` first, then `backend/.env`, so uvicorn works from either directory. Variables are listed in `.env.example`:
-- `VITE_API_URL`: frontend API base, baked in at build time. It falls back to `http://localhost:8000` (`src/api/base.ts`).
+- `VITE_API_URL`: optional frontend API base override, baked in at build time. Without it, `npm run dev` uses `http://localhost:8000` and production builds use `/api` (`src/api/base.ts`).
 - `DATABASE_URL`, `GOOGLE_API_KEY` (icebreakers), `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (web push), `GITHUB_TOKEN` (optional, raises the GitHub API rate limit).
 - `CORS_ORIGINS`: comma-separated origins added to the hard-coded `localhost:5173` / `127.0.0.1:5173`.
 
@@ -77,5 +77,5 @@ The JWT `SECRET_KEY` is hard-coded in `backend/app/auth.py`. Tokens last one wee
   - `api` service: container built from `backend/Dockerfile.vercel`, serving on `${PORT:-80}`. It runs `app.vercel_entry:app`, which mounts `app.main:app` under `/api`, because Vercel forwards `/api/*` without stripping the prefix. Local dev still uses `app.main:app` with routes at the root.
   - `web` service: the static Vite build (`dist`), with a service-level rewrite to `/index.html` for `BrowserRouter` deep links.
   - Top-level rewrites send `/api/*` to `api` and everything else to `web`; order matters.
-  - Set `VITE_API_URL=/api` in the Vercel project. Frontend and API share an origin, so `CORS_ORIGINS` isn't needed there.
+  - Production builds call `/api` by default, so `VITE_API_URL` isn't needed on Vercel. Frontend and API share an origin, so `CORS_ORIGINS` isn't needed either.
 - The database (e.g. Neon) needs `CREATE EXTENSION vector` run once by hand; the app does not create it.
