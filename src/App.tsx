@@ -7,6 +7,7 @@ import Match from './pages/Match.tsx';
 import Events from './pages/Events.tsx';
 import Matches from './pages/Matches.tsx';
 import Search from './pages/Search.tsx';
+import Support from './pages/Support.tsx';
 
 function App() {
 	return (
@@ -42,6 +43,10 @@ function App() {
 			<Route
 				path="/search"
 				element={<Search />}
+			/>
+			<Route
+				path="/support"
+				element={<Support />}
 			/>
 		</Routes>
 	);

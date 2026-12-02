@@ -1,21 +1,23 @@
 @import 'tailwindcss';
 
 :root {
-	--bg: #e9ecf1;
-	--surface: #f4f6f9;
-	--text: #111318;
-	--muted: #5c6570;
-	--border: #c5cbd6;
-	--accent: #1f6feb;
-	--accent-hover: #1558c0;
-	--danger: #e5391b;
-	--font-display: 'Syne', sans-serif;
-	--font-body: 'Figtree', sans-serif;
+	--bg: #f4f6f8;
+	--surface: #ffffff;
+	--text: #14171c;
+	--muted: #5d6570;
+	--border: #dce1e7;
+	--accent: #2a55c5;
+	--accent-hover: #2146a8;
+	--danger: #c0362c;
+	--font-body:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+		sans-serif;
+	--font-display: var(--font-body);
 }
 
 @layer base {
 	html {
-		font-size: 112.5%;
+		font-size: 100%;
 	}
 
 	body {
@@ -46,6 +48,7 @@
 @layer components {
 	.font-display {
 		font-family: var(--font-display);
+		letter-spacing: -0.01em;
 	}
 
 	.btn {
@@ -85,7 +88,7 @@
 	}
 
 	.btn-secondary {
-		background: #fff;
+		background: var(--surface);
 		border-color: var(--border);
 		color: var(--text);
 	}
@@ -109,7 +112,7 @@
 	.input {
 		width: 100%;
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 		padding: 0.75rem 1rem;
 		color: var(--text);
 		outline: none;
@@ -118,6 +121,16 @@
 
 	.input:focus {
 		border-color: var(--accent);
+	}
+
+	/* Native select arrows ignore padding and sit misaligned; draw our own. */
+	select.input {
+		appearance: none;
+		padding-right: 2.5rem;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%235d6570' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 1rem center;
+		background-size: 12px 8px;
 	}
 
 	.input::placeholder {
@@ -139,13 +152,13 @@
 
 	.card {
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 	}
 
 	.chip {
 		display: inline-block;
 		border: 1px solid var(--border);
-		background: #fff;
+		background: var(--surface);
 		padding: 0.05rem 0.5rem;
 		font-size: 0.8125rem;
 		color: var(--muted);
@@ -153,20 +166,5 @@
 
 	.muted {
 		color: var(--muted);
-	}
-
-	.hatch {
-		background-color: var(--text);
-		background-image: linear-gradient(
-			135deg,
-			rgba(255, 255, 255, 0.04) 25%,
-			transparent 25%,
-			transparent 50%,
-			rgba(255, 255, 255, 0.04) 50%,
-			rgba(255, 255, 255, 0.04) 75%,
-			transparent 75%,
-			transparent
-		);
-		background-size: 18px 18px;
 	}
 }

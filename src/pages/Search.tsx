@@ -60,7 +60,7 @@ function Search() {
 
 	return (
 		<AppShell>
-			<h1 className="font-display text-4xl font-extrabold tracking-tight">
+			<h1 className="font-display text-2xl font-semibold">
 				Search
 			</h1>
 
@@ -85,7 +85,7 @@ function Search() {
 			{lastQuery !== null && (
 				<div className="mt-8 grid gap-8 md:grid-cols-2">
 					<section>
-						<h2 className="font-display text-lg font-bold">
+						<h2 className="font-display text-base font-semibold">
 							People <span className="muted font-normal">({users.length})</span>
 						</h2>
 						{users.length === 0 ? (
@@ -110,7 +110,7 @@ function Search() {
 					</section>
 
 					<section>
-						<h2 className="font-display text-lg font-bold">
+						<h2 className="font-display text-base font-semibold">
 							Events{' '}
 							<span className="muted font-normal">({events.length})</span>
 						</h2>

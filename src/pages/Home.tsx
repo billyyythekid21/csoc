@@ -25,6 +25,13 @@ interface SuggestedEvent {
 	location: string | null;
 }
 
+function greeting() {
+	const hour = new Date().getHours();
+	if (hour < 12) return 'Good morning';
+	if (hour < 18) return 'Good afternoon';
+	return 'Good evening';
+}
+
 function Home() {
 	const navigate = useNavigate();
 	const [me, setMe] = useState<Me | null>(null);
@@ -82,32 +89,32 @@ function Home() {
 
 	return (
 		<AppShell>
-			<h1 className="break-words font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-				Hello {me.username}.
+			<h1 className="break-words font-display text-2xl font-semibold">
+				{greeting()}, {me.username}
 			</h1>
 			<p className="muted mt-2">{me.course || 'No course set'}</p>
 
-			<div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+			<div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0">
-					<button
-						onClick={() => navigate('/match')}
-						className="relative w-full bg-[var(--text)] px-6 py-7 text-left text-white transition-colors hover:bg-[var(--accent)] md:px-8"
-					>
-						<span className="block font-display text-2xl font-bold tracking-tight">
-							Find people
-						</span>
-						<span className="mt-1 block pr-10 text-sm text-white/65">
-							Suggested students, one at a time. Like each other and you can see
-							each other's contact details.
-						</span>
-						<span className="absolute right-6 top-1/2 -translate-y-1/2 text-2xl md:right-8">
-							→
-						</span>
-					</button>
+					<div className="flex flex-col items-start gap-3 border border-[var(--border)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
+						<p className="text-sm">
+							<span className="font-semibold">Find people.</span>{' '}
+							<span className="muted">
+								Suggested students, one at a time. Like each other to swap
+								contact details.
+							</span>
+						</p>
+						<button
+							onClick={() => navigate('/match')}
+							className="btn btn-primary shrink-0"
+						>
+							Start
+						</button>
+					</div>
 
 					<section className="mt-12">
 						<div className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3">
-							<h2 className="font-display text-lg font-bold">
+							<h2 className="font-display text-base font-semibold">
 								Suggested events
 							</h2>
 							<Link to="/events" className="text-sm">
@@ -146,7 +153,7 @@ function Home() {
 				<aside className="flex flex-col gap-8">
 					<section>
 						<div className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3">
-							<h2 className="font-display text-lg font-bold">Matches</h2>
+							<h2 className="font-display text-base font-semibold">Matches</h2>
 							<Link to="/matches" className="text-sm">
 								View all
 							</Link>
@@ -176,8 +183,20 @@ function Home() {
 						)}
 					</section>
 
+					<section className="border border-[var(--border)] bg-[var(--surface)] px-4 py-4 text-sm">
+						<h2 className="font-display text-base font-semibold">
+							Need someone to talk to?
+						</h2>
+						<p className="muted mt-1">
+							Free, confidential support from your uni and 24/7 crisis lines.
+						</p>
+						<Link to="/support" className="mt-2 inline-block font-medium">
+							Get support →
+						</Link>
+					</section>
+
 					{missing.length > 0 && (
-						<p className="border border-[var(--border)] bg-white px-4 py-3 text-sm">
+						<p className="border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
 							Your profile is missing your {joinWords(missing)}. Suggestions are
 							based on these, so <Link to="/profile">fill them in</Link> before
 							browsing.

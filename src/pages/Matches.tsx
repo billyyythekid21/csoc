@@ -149,7 +149,7 @@ function Matches() {
 
 	return (
 		<AppShell>
-			<h1 className="font-display text-4xl font-extrabold tracking-tight">
+			<h1 className="font-display text-2xl font-semibold">
 				Matches
 			</h1>
 
@@ -197,7 +197,7 @@ function Matches() {
 						return (
 							<li key={match.id} className="card flex flex-col p-6">
 								<div className="flex items-baseline justify-between gap-4">
-									<h2 className="font-display text-xl font-bold tracking-tight">
+									<h2 className="font-display text-xl font-semibold">
 										{match.username}
 									</h2>
 									<button
@@ -294,7 +294,7 @@ function Matches() {
 					{liked.map((user) => (
 						<li key={user.id} className="card p-6">
 							<div className="flex items-baseline justify-between gap-4">
-								<h2 className="font-display text-xl font-bold tracking-tight">
+								<h2 className="font-display text-xl font-semibold">
 									{user.username}
 								</h2>
 								<span className="muted text-xs">No reply yet</span>

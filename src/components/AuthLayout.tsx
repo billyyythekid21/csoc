@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 interface AuthLayoutProps {
 	title: string;
@@ -16,49 +17,26 @@ function AuthLayout({
 	footer,
 }: AuthLayoutProps) {
 	return (
-		<div className="flex min-h-screen">
-			<section className="hatch hidden w-[52%] flex-col justify-between p-12 text-white md:flex">
-				<p className="font-display text-3xl font-extrabold tracking-tight">
-					csoc
+		<div className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
+			<div className="w-full max-w-sm">
+				<p className="mb-10 text-lg font-bold">csoc</p>
+
+				<h1 className="font-display text-2xl font-semibold">{title}</h1>
+				{subtitle && <p className="muted mt-1">{subtitle}</p>}
+
+				{error && (
+					<p className="mt-6 border border-[var(--danger)]/30 bg-[var(--danger)]/8 px-4 py-3 text-sm text-[var(--danger)]">
+						{error}
+					</p>
+				)}
+
+				<div className="mt-8">{children}</div>
+
+				<p className="muted mt-8 text-sm">{footer}</p>
+				<p className="muted mt-2 text-sm">
+					<Link to="/support">Need someone to talk to?</Link>
 				</p>
-
-				<div className="max-w-md">
-					<h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight lg:text-6xl">
-						Touch grass.
-						<br />
-						Meet people.
-					</h1>
-					<p className="mt-5 text-lg leading-relaxed text-white/70">
-						Find study partners, someone to sit with in your labs, and what's on
-						around campus.
-					</p>
-				</div>
-
-				<p className="text-sm text-white/45">Billy Wu 2026</p>
-			</section>
-
-			<section className="flex w-full flex-col justify-center px-6 py-12 md:w-[48%] md:px-16">
-				<div className="mx-auto w-full max-w-sm">
-					<p className="mb-8 font-display text-2xl font-extrabold tracking-tight md:hidden">
-						csoc
-					</p>
-
-					<h2 className="font-display text-3xl font-bold tracking-tight">
-						{title}
-					</h2>
-					{subtitle && <p className="muted mt-2">{subtitle}</p>}
-
-					{error && (
-						<p className="mt-6 border border-[var(--danger)]/30 bg-[var(--danger)]/8 px-4 py-3 text-sm text-[var(--danger)]">
-							{error}
-						</p>
-					)}
-
-					<div className="mt-8">{children}</div>
-
-					<p className="muted mt-8 text-center text-sm">{footer}</p>
-				</div>
-			</section>
+			</div>
 		</div>
 	);
 }

@@ -203,7 +203,7 @@ function Profile() {
 
 	return (
 		<AppShell>
-			<h1 className="font-display text-4xl font-extrabold tracking-tight">
+			<h1 className="font-display text-2xl font-semibold">
 				Profile
 			</h1>
 			<p className="muted mt-1 text-sm">
@@ -213,7 +213,7 @@ function Profile() {
 			<div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<form onSubmit={handleSubmit}>
 					<section>
-						<h2 className="font-display text-lg font-bold">About you</h2>
+						<h2 className="font-display text-base font-semibold">About you</h2>
 						<div className="mt-4 grid gap-4 sm:grid-cols-2">
 							{aboutFields.map(renderField)}
 							<div className="sm:col-span-2">
@@ -234,7 +234,7 @@ function Profile() {
 					</section>
 
 					<section className="mt-8 border-t border-[var(--border)] pt-6">
-						<h2 className="font-display text-lg font-bold">
+						<h2 className="font-display text-base font-semibold">
 							Contact and links
 						</h2>
 						<p className="muted mt-1 text-sm">
@@ -263,7 +263,7 @@ function Profile() {
 
 				<aside className="flex flex-col gap-10">
 					<section className="border-t border-[var(--border)] pt-6 lg:border-t-0 lg:pt-0">
-						<h2 className="font-display text-lg font-bold">Timetable</h2>
+						<h2 className="font-display text-base font-semibold">Timetable</h2>
 						<p className="muted mt-1 text-sm">
 							Import your timetable as an .ics file to record when you're free.
 						</p>
@@ -271,7 +271,7 @@ function Profile() {
 							type="file"
 							accept=".ics,text/calendar"
 							onChange={handleTimetableUpload}
-							className="mt-3 block text-sm file:mr-3 file:cursor-pointer file:border file:border-[var(--border)] file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold hover:file:border-[var(--text)]"
+							className="mt-3 block text-sm file:mr-3 file:cursor-pointer file:border file:border-[var(--border)] file:bg-[var(--surface)] file:px-3 file:py-1.5 file:text-sm file:font-semibold hover:file:border-[var(--text)]"
 						/>
 						{timetableStatus && (
 							<p
@@ -285,7 +285,7 @@ function Profile() {
 					</section>
 
 					<section className="border-t border-[var(--border)] pt-6">
-						<h2 className="font-display text-lg font-bold">Delete account</h2>
+						<h2 className="font-display text-base font-semibold">Delete account</h2>
 						<p className="muted mt-1 text-sm">
 							Permanently removes your profile, likes and RSVPs.
 						</p>

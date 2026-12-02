@@ -146,7 +146,7 @@ function Match() {
 		body = (
 			<>
 				<article className="card p-6 md:p-8">
-					<h2 className="font-display text-3xl font-extrabold tracking-tight">
+					<h2 className="font-display text-2xl font-semibold">
 						{current.username}
 					</h2>
 					{(current.course || current.location) && (
@@ -212,7 +212,7 @@ function Match() {
 		<AppShell>
 			<div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
 				<div className="flex items-baseline gap-4">
-					<h1 className="font-display text-4xl font-extrabold tracking-tight">
+					<h1 className="font-display text-2xl font-semibold">
 						Discover
 					</h1>
 					{current && !loading && (
@@ -245,7 +245,7 @@ function Match() {
 			</div>
 
 			{newMatch && (
-				<p className="mx-auto mt-6 max-w-2xl border border-[var(--accent)]/30 bg-white px-4 py-3 text-sm">
+				<p className="mx-auto mt-6 max-w-2xl border border-[var(--accent)]/30 bg-[var(--surface)] px-4 py-3 text-sm">
 					You and {newMatch} liked each other. Their contact details are on your{' '}
 					<Link to="/matches">Matches</Link> page.
 				</p>

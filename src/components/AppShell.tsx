@@ -7,6 +7,7 @@ const links = [
 	{ to: '/matches', label: 'Matches', end: false },
 	{ to: '/events', label: 'Events', end: false },
 	{ to: '/search', label: 'Search', end: false },
+	{ to: '/support', label: 'Support', end: false },
 ];
 
 const container = 'mx-auto w-full max-w-7xl px-6 md:px-10';
@@ -34,7 +35,7 @@ function AppShell({ children }: { children: ReactNode }) {
 				>
 					<NavLink
 						to="/"
-						className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)] hover:text-[var(--accent)] hover:no-underline"
+						className="font-display text-lg font-bold text-[var(--text)] hover:text-[var(--accent)] hover:no-underline"
 					>
 						csoc
 					</NavLink>

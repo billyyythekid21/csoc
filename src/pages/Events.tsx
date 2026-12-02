@@ -215,7 +215,7 @@ function Events() {
 	return (
 		<AppShell>
 			<div className="flex items-center justify-between gap-4">
-				<h1 className="font-display text-4xl font-extrabold tracking-tight">
+				<h1 className="font-display text-2xl font-semibold">
 					Events
 				</h1>
 				{!showForm && (
@@ -227,7 +227,7 @@ function Events() {
 
 			{showForm && (
 				<form onSubmit={handleSubmit} className="card mt-6 max-w-3xl p-6">
-					<h2 className="mb-4 font-display text-lg font-bold">New event</h2>
+					<h2 className="mb-4 font-display text-base font-semibold">New event</h2>
 					<EventFields idPrefix="new" form={form} onChange={setForm} />
 					<div className="mt-5 flex gap-3">
 						<button type="submit" className="btn btn-primary">
@@ -291,7 +291,7 @@ function Events() {
 											<p className="text-sm text-[var(--accent)]">
 												{formatEventTime(event.starts_at)}
 											</p>
-											<h2 className="mt-0.5 font-display text-xl font-bold tracking-tight">
+											<h2 className="mt-0.5 font-display text-xl font-semibold">
 												{event.title}
 											</h2>
 											<p className="muted text-sm">
