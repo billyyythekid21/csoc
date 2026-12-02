@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from pywebpush import webpush, WebPushException
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 # Load .env from project root (and backend/) so uvicorn works from either cwd
@@ -36,6 +37,9 @@ from app.ml.ranking import get_trained_model, rank_candidates
 from app.services.github import fetch_github_repos
 from app.services.timetable import parse_ical, find_availability, find_available_blocks
 
+# pgvector must exist before the Vector(384) columns can be created.
+with engine.begin() as conn:
+    conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="csoc_api")

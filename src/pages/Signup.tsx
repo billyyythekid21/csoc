@@ -22,8 +22,10 @@ function Signup() {
 		} catch (err) {
 			if (axios.isAxiosError(err) && err.response?.data?.detail) {
 				setError(err.response.data.detail);
+			} else if (axios.isAxiosError(err) && err.response) {
+				setError(`Server error (${err.response.status}). Please try again later.`);
 			} else {
-				setError('That email or username may already be taken.');
+				setError("Couldn't reach the server. Check your connection and try again.");
 			}
 		} finally {
 			setSubmitting(false);
