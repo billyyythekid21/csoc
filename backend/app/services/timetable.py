@@ -75,7 +75,10 @@ def find_occupied_blocks(day: int, start: datetime, end: datetime) -> list[tuple
     if day_enum is None:
         return []
 
-    for hour in range(start.hour, end.hour):
+    # A class ending partway through an hour (e.g. 10:50) still occupies that hour.
+    end_hour = end.hour if (end.minute, end.second) == (0, 0) else end.hour + 1
+
+    for hour in range(start.hour, end_hour):
         hour_block = hour_to_block(hour)
         if hour_block is not None:
             occupied_blocks.append((day_enum, hour_block))
