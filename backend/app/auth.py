@@ -1,3 +1,5 @@
+import os
+import secrets
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -10,7 +12,18 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
 
-SECRET_KEY = "change-me-in-production"
+# The signing key comes from the environment, never from the code: anyone who
+# knows it can forge a login token for any account. Generate one with
+#   python -c "import secrets; print(secrets.token_urlsafe(64))"
+# and set SECRET_KEY in backend/.env locally and in Vercel's project settings.
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    if os.getenv("VERCEL"):
+        # Refuse to start in production rather than sign tokens with a weak key.
+        raise RuntimeError("SECRET_KEY is not set. Add it in Vercel's environment variables.")
+    # Local dev only: a random key per run, so logins reset when the server restarts.
+    SECRET_KEY = secrets.token_urlsafe(64)
+    print("WARNING: SECRET_KEY is not set; using a temporary key. Set it in backend/.env.")
 ALGORITHM = "HS256"
 EXPIRE_MINUTES = 60 * 24 * 7  # 1 week
 
