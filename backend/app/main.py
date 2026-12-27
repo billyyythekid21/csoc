@@ -2,6 +2,7 @@ import json
 import os
 import uuid
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -71,11 +72,18 @@ VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY")
 VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY")
 VAPID_CLAIMS = {"sub": "mailto:your@email.com"}
 
-# Loads Google API key from environment variable
-_google_api_key = os.getenv("GOOGLE_API_KEY")
-if not _google_api_key:
+if not os.getenv("GOOGLE_API_KEY"):
     print("WARNING: GOOGLE_API_KEY is not set — icebreakers will fail")
-client = genai.Client(api_key=_google_api_key)
+
+
+@lru_cache(maxsize=1)
+def get_genai_client() -> genai.Client | None:
+    """Builds the Gemini client on first use, so a missing key only breaks
+    icebreakers instead of stopping the whole server from starting."""
+    api_key = os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        return None
+    return genai.Client(api_key=api_key)
 
 # ===== Schemas: Users =====
 class UserCreate(BaseModel):
@@ -352,18 +360,11 @@ def get_matches(
         {
             "id": str(candidate.id),
             "username": candidate.username,
-            "email": candidate.email,
             "bio": candidate.bio,
             "location": candidate.location,
             "course": candidate.course,
-            "contact": candidate.contact,
             "interests": candidate.interests,
             "github_username": candidate.github_username,
-            "instagram": candidate.instagram,
-            "facebook": candidate.facebook,
-            "website": candidate.website,
-            "contact_email": candidate.contact_email,
-            "discord": candidate.discord,
         }
         for candidate, score in ranked[:20]
     ]
@@ -692,6 +693,10 @@ def get_icebreaker(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    client = get_genai_client()
+    if client is None:
+        raise HTTPException(status_code=503, detail="Icebreakers aren't set up on this server")
+
     other_user = db.query(User).filter(User.id == user_id).first()
     if not other_user:
         raise HTTPException(status_code=404, detail="User not found")
