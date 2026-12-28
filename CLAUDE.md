@@ -72,7 +72,7 @@ Tokens last one week.
 - **Leftover files**: `tailwind.config.js` is not loaded, because Tailwind v4 needs an `@config` directive, so its `brand` colors don't exist. `src/App.css` is unused Vite boilerplate.
 - **Support page** (`/support`, `pages/Support.tsx`) is public and shows crisis lines. Contacts live in `src/data/supportResources.ts`, keyed by university (matched on email domain) and country (emergency number and national lines). The numbers are safety-critical: check each against its source page before changing it, and bump `LAST_CHECKED`.
 - **Web push**: `public/sw.js` handles `push` events. `src/api/push.ts` fetches the VAPID key and posts the subscription to `/push/subscribe`.
-- **Keep the Vite config's restrictions.** `vite.config.ts` limits `optimizeDeps.entries` to `index.html` and ignores the venvs in the watcher. Without that, Vite crawls the Python virtualenvs (PyTorch ships `.html` files) and hangs. The `mobile/` entries there are left over from a removed Expo app.
+- **Keep the Vite config's restrictions.** `vite.config.ts` limits `optimizeDeps.entries` to `index.html` and ignores the venvs in the watcher. Without that, Vite crawls the Python virtualenvs (PyTorch ships `.html` files) and hangs.
 
 ## Deployment
 
