@@ -21,7 +21,9 @@ function AuthLayout({
 		<div className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
 			<div className="w-full max-w-sm">
 				<div className="mb-10 flex items-center justify-between">
-					<p className="text-lg font-bold">csoc</p>
+					<p className="font-display text-lg font-bold">
+						csoc<span className="cursor" aria-hidden="true" />
+					</p>
 					<ThemeToggle />
 				</div>
 

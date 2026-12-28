@@ -13,10 +13,12 @@ const links = [
 
 const container = 'mx-auto w-full max-w-7xl px-6 md:px-10';
 
+// Game-menu tabs: the current page sits on a faint yellow chip. Every link
+// gets the same padding so the row doesn't shift when the active tab changes.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-	`hover:no-underline ${
+	`rounded-[var(--radius-control)] px-2.5 py-1 font-display font-medium hover:no-underline transition-colors ${
 		isActive
-			? 'font-medium text-[var(--text)]'
+			? 'bg-[color-mix(in_srgb,var(--accent-fill)_16%,transparent)] text-[var(--text)]'
 			: 'text-[var(--muted)] hover:text-[var(--text)]'
 	}`;
 
@@ -30,17 +32,17 @@ function AppShell({ children }: { children: ReactNode }) {
 
 	return (
 		<div className="min-h-screen">
-			<header className="border-b border-[var(--border)]">
+			<header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
 				<div
-					className={`${container} flex flex-wrap items-center gap-x-8 gap-y-2 py-4`}
+					className={`${container} flex flex-wrap items-center gap-x-8 gap-y-2 py-3`}
 				>
 					<NavLink
 						to="/"
-						className="font-display text-lg font-bold text-[var(--text)] hover:text-[var(--accent)] hover:no-underline"
+						className="font-display text-lg font-bold text-[var(--text)] hover:no-underline"
 					>
-						csoc
+						csoc<span className="cursor" aria-hidden="true" />
 					</NavLink>
-					<nav className="order-last flex w-full gap-4 text-sm sm:order-none sm:w-auto">
+					<nav className="order-last -mx-2.5 flex w-full flex-wrap gap-1 text-sm sm:order-none sm:mx-0 sm:w-auto">
 						{links.map((link) => (
 							<NavLink
 								key={link.to}

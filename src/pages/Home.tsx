@@ -39,6 +39,7 @@ function Home() {
 	const [mutual, setMutual] = useState<Person[]>([]);
 	const [liked, setLiked] = useState<Person[]>([]);
 	const [events, setEvents] = useState<SuggestedEvent[]>([]);
+	const [eventTotal, setEventTotal] = useState(0);
 
 	const token = localStorage.getItem('token');
 
@@ -68,7 +69,10 @@ function Home() {
 			.catch(() => {});
 		axios
 			.get('/events?limit=3', { headers })
-			.then((res) => setEvents(res.data.events))
+			.then((res) => {
+				setEvents(res.data.events);
+				setEventTotal(res.data.total);
+			})
 			.catch(() => {});
 	}, []);
 
@@ -83,29 +87,99 @@ function Home() {
 		);
 	}
 
-	const missing = [
-		!me.course && 'course',
-		!me.interests && 'interests',
-		!me.bio && 'bio',
-	].filter((field): field is string => Boolean(field));
+	// Profile progress, shown like an XP bar. Suggestions are built from these
+	// three fields, so filling them in is what "levels up" the matching.
+	const profileFields = [
+		{ label: 'course', done: Boolean(me.course) },
+		{ label: 'interests', done: Boolean(me.interests) },
+		{ label: 'bio', done: Boolean(me.bio) },
+	];
+	const filled = profileFields.filter((field) => field.done).length;
+	const missing = profileFields
+		.filter((field) => !field.done)
+		.map((field) => field.label);
+
+	const stats = [
+		{ label: 'Matches', value: mutual.length, to: '/matches' },
+		{ label: 'Waiting on', value: liked.length, to: '/matches' },
+		{ label: 'Upcoming events', value: eventTotal, to: '/events' },
+	];
 
 	return (
 		<AppShell>
-			<h1 className="break-words font-display text-2xl font-semibold">
-				{greeting()}, {me.username}
-			</h1>
-			<p className="muted mt-2">{me.course || 'No course set'}</p>
+			{/* Player card: initial, greeting, and the profile XP bar. */}
+			<div className="flex flex-wrap items-center justify-between gap-6">
+				<div className="flex min-w-0 items-center gap-4">
+					<span
+						aria-hidden="true"
+						className="grid size-14 shrink-0 place-items-center rounded-[var(--radius-panel)] bg-[var(--accent-fill)] font-display text-2xl font-bold text-[var(--on-accent)]"
+					>
+						{me.username.charAt(0).toUpperCase()}
+					</span>
+					<div className="min-w-0">
+						<h1 className="break-words font-display text-2xl font-semibold md:text-3xl">
+							{greeting()}, {me.username}
+						</h1>
+						<p className="muted mt-1">{me.course || 'No course set'}</p>
+					</div>
+				</div>
 
-			<div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-				<div className="min-w-0">
-					<div className="flex flex-col items-start gap-3 border border-[var(--border)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
-						<p className="text-sm">
-							<span className="font-semibold">Find people.</span>{' '}
-							<span className="muted">
+				<div className="w-full sm:w-72">
+					<div className="flex items-baseline justify-between text-sm">
+						<span className="font-display font-medium">Profile</span>
+						<span className="muted tabular-nums">
+							{filled}/{profileFields.length}
+						</span>
+					</div>
+					<div
+						role="progressbar"
+						aria-label="Profile complete"
+						aria-valuemin={0}
+						aria-valuemax={profileFields.length}
+						aria-valuenow={filled}
+						className="mt-2 h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text)_10%,transparent)]"
+					>
+						<div
+							className="h-full rounded-full bg-[var(--accent-fill)]"
+							style={{ width: `${(filled / profileFields.length) * 100}%` }}
+						/>
+					</div>
+					{missing.length > 0 && (
+						<p className="muted mt-2 text-xs">
+							Add your {joinWords(missing)} to get better suggestions.{' '}
+							<Link to="/profile">Edit profile</Link>
+						</p>
+					)}
+				</div>
+			</div>
+
+			{/* Stat tiles. Each one links to the page it counts. */}
+			<ul className="mt-8 grid grid-cols-3 gap-3">
+				{stats.map((stat) => (
+					<li key={stat.label}>
+						<Link
+							to={stat.to}
+							className="card block p-4 transition-colors hover:border-[var(--accent)] hover:no-underline md:p-5"
+						>
+							<span className="muted block text-sm">{stat.label}</span>
+							<span className="mt-1 block font-display text-3xl font-bold tabular-nums text-[var(--text)]">
+								{stat.value}
+							</span>
+						</Link>
+					</li>
+				))}
+			</ul>
+
+			<div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+				<div className="flex min-w-0 flex-col gap-6">
+					<div className="card flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between md:p-6">
+						<div>
+							<h2 className="font-display text-lg font-semibold">Find people</h2>
+							<p className="muted mt-1 text-sm">
 								Suggested students, one at a time. Like each other to swap
 								contact details.
-							</span>
-						</p>
+							</p>
+						</div>
 						<button
 							onClick={() => navigate('/match')}
 							className="btn btn-primary shrink-0"
@@ -114,9 +188,9 @@ function Home() {
 						</button>
 					</div>
 
-					<section className="mt-12">
-						<div className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3">
-							<h2 className="font-display text-base font-semibold">
+					<section className="card p-5 md:p-6">
+						<div className="flex items-baseline justify-between gap-4">
+							<h2 className="font-display text-lg font-semibold">
 								Suggested events
 							</h2>
 							<Link to="/events" className="text-sm">
@@ -128,13 +202,13 @@ function Home() {
 								Nothing posted yet. <Link to="/events">Post an event</Link>.
 							</p>
 						) : (
-							<ul className="divide-y divide-[var(--border)]">
+							<ul className="mt-2 divide-y divide-[var(--border)]">
 								{events.map((event) => (
 									<li
 										key={event.id}
-										className="flex flex-col gap-1 py-4 sm:flex-row sm:gap-6"
+										className="flex flex-col gap-1 py-4 last:pb-0 sm:flex-row sm:gap-6"
 									>
-										<span className="text-sm text-[var(--accent)] sm:w-40 sm:shrink-0">
+										<span className="font-display text-sm font-medium text-[var(--accent)] sm:w-40 sm:shrink-0">
 											{formatEventTime(event.starts_at)}
 										</span>
 										<span className="min-w-0">
@@ -152,20 +226,22 @@ function Home() {
 					</section>
 				</div>
 
-				<aside className="flex flex-col gap-8">
-					<section>
-						<div className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3">
-							<h2 className="font-display text-base font-semibold">Matches</h2>
+				<aside className="flex flex-col gap-6">
+					<section className="card p-5">
+						<div className="flex items-baseline justify-between gap-4">
+							<h2 className="font-display text-lg font-semibold">Matches</h2>
 							<Link to="/matches" className="text-sm">
 								View all
 							</Link>
 						</div>
 						{mutual.length === 0 ? (
-							<p className="muted mt-3 text-sm">No mutual matches yet.</p>
+							<p className="muted mt-3 text-sm">
+								No mutual matches yet. Start with Find people.
+							</p>
 						) : (
-							<ul className="divide-y divide-[var(--border)] text-sm">
+							<ul className="mt-2 divide-y divide-[var(--border)] text-sm">
 								{mutual.slice(0, 5).map((person) => (
-									<li key={person.id} className="py-3">
+									<li key={person.id} className="py-3 last:pb-0">
 										<span className="block font-medium">{person.username}</span>
 										{person.course && (
 											<span className="muted block truncate">
@@ -176,16 +252,9 @@ function Home() {
 								))}
 							</ul>
 						)}
-						{liked.length > 0 && (
-							<p className="muted mt-3 text-sm">
-								{liked.length === 1
-									? '1 person you liked hasn’t liked you back yet.'
-									: `${liked.length} people you liked haven’t liked you back yet.`}
-							</p>
-						)}
 					</section>
 
-					<section className="border border-[var(--border)] bg-[var(--surface)] px-4 py-4 text-sm">
+					<section className="card p-5 text-sm">
 						<h2 className="font-display text-base font-semibold">
 							Need someone to talk to?
 						</h2>
@@ -193,17 +262,9 @@ function Home() {
 							Free, confidential support from your uni and 24/7 crisis lines.
 						</p>
 						<Link to="/support" className="mt-2 inline-block font-medium">
-							Get support →
+							Get support
 						</Link>
 					</section>
-
-					{missing.length > 0 && (
-						<p className="border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm">
-							Your profile is missing your {joinWords(missing)}. Suggestions are
-							based on these, so <Link to="/profile">fill them in</Link> before
-							browsing.
-						</p>
-					)}
 				</aside>
 			</div>
 		</AppShell>
