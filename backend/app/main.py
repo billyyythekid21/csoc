@@ -155,7 +155,8 @@ def list_users(current_user: User = Depends(get_current_user), db: Session = Dep
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     if len(user.password) < 8:
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
-    if len(user.password) > 72:
+    # bcrypt's limit is 72 *bytes*, and characters like é or emoji take 2-4 bytes each.
+    if len(user.password.encode()) > 72:
         raise HTTPException(status_code=400, detail="Password too long")
     if db.query(User).filter(User.email == user.email).first():
         raise HTTPException(status_code=400, detail="Email already in use")
