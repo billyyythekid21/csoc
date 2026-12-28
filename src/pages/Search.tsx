@@ -34,7 +34,7 @@ function Search() {
 		if (!token) {
 			navigate('/login');
 		}
-	}, []);
+	}, [token, navigate]);
 
 	const handleSearch = async (e: React.FormEvent) => {
 		e.preventDefault();
