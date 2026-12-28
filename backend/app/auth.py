@@ -35,7 +35,12 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
+    password_bytes = plain_password.encode()
+    # bcrypt raises ValueError past 72 bytes; signup never accepts such a
+    # password, so it can't match any account.
+    if len(password_bytes) > 72:
+        return False
+    return bcrypt.checkpw(password_bytes, hashed_password.encode())
 
 
 def create_access_token(user_id: str) -> str:
