@@ -4,6 +4,7 @@ import axios from 'axios';
 import AppShell from '../components/AppShell';
 import { subscribeToPush } from '../api/push';
 import { formatEventTime, joinWords } from '../lib/format';
+import Landing from './Landing';
 
 interface Me {
 	username: string;
@@ -42,10 +43,8 @@ function Home() {
 	const token = localStorage.getItem('token');
 
 	useEffect(() => {
-		if (!token) {
-			navigate('/login');
-			return;
-		}
+		// Logged-out visitors see the landing page instead (rendered below).
+		if (!token) return;
 		const headers = { Authorization: `Bearer ${token}` };
 
 		axios
@@ -72,6 +71,9 @@ function Home() {
 			.then((res) => setEvents(res.data.events))
 			.catch(() => {});
 	}, []);
+
+	// After every hook call, so hooks run in the same order on every render.
+	if (!token) return <Landing />;
 
 	if (!me) {
 		return (

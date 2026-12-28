@@ -68,25 +68,33 @@
 		justify-content: center;
 		gap: 0.4rem;
 		border: 1px solid transparent;
-		padding: 0.625rem 1.125rem;
+		border-radius: 9999px;
+		padding: 0.625rem 1.375rem;
 		font-size: 0.875rem;
 		font-weight: 600;
 		transition:
 			background-color 0.15s ease,
-			border-color 0.15s ease;
+			border-color 0.15s ease,
+			color 0.15s ease;
+	}
+
+	.btn:hover {
+		text-decoration: none;
 	}
 
 	.btn:disabled {
 		opacity: 0.5;
 	}
 
+	/* Same look as .btn-ink: text-colored fill that turns accent on hover. */
 	.btn-primary {
-		background: var(--accent);
-		color: var(--on-accent);
+		background: var(--text);
+		color: var(--bg);
 	}
 
 	.btn-primary:hover:not(:disabled) {
-		background: var(--accent-hover);
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 
 	.btn-ink {
@@ -96,6 +104,7 @@
 
 	.btn-ink:hover:not(:disabled) {
 		background: var(--accent);
+		color: var(--on-accent);
 	}
 
 	.btn-secondary {
