@@ -39,7 +39,9 @@ pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requiremen
 - `DATABASE_URL`, `GOOGLE_API_KEY` (icebreakers), `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (web push), `GITHUB_TOKEN` (optional, raises the GitHub API rate limit).
 - `CORS_ORIGINS`: comma-separated origins added to the hard-coded `localhost:5173` / `127.0.0.1:5173`.
 
-The JWT `SECRET_KEY` is hard-coded in `backend/app/auth.py`. Tokens last one week.
+- `SECRET_KEY`: signs login JWTs (`backend/app/auth.py`); keep it in `backend/.env`. Locally, if unset, the backend makes a random key per start and prints a warning, so every restart (including `--reload`) logs everyone out. On Vercel (`VERCEL` set) the API refuses to start without it.
+
+Tokens last one week.
 
 ## Backend architecture
 
@@ -64,6 +66,8 @@ The JWT `SECRET_KEY` is hard-coded in `backend/app/auth.py`. Tokens last one wee
 
 - **No shared API client or auth context.** `main.tsx` sets `axios.defaults.baseURL`. Each page in `src/pages/` reads `localStorage.getItem('token')`, passes `Authorization: Bearer …` on every axios call, and handles redirects itself: no token → `/login`, and a 401 removes the token and redirects. New pages should follow this pattern.
 - **No route guards.** Routes are flat in `App.tsx`. Authenticated pages wrap their content in `components/AppShell.tsx` (nav + logout). Login and Signup use `components/AuthLayout.tsx`.
+- **`/` serves two pages.** `Home.tsx` renders the public `Landing.tsx` when there is no token (the early return sits after all hooks), and the dashboard otherwise. A logged-out visit to `/` does not redirect to `/login`.
+- **Buttons are pills.** `.btn` has `border-radius: 9999px`, and `.btn-primary` uses the ink look (text-colored fill, accent on hover), the same as `.btn-ink`.
 - **Styling**: Tailwind v4 through `@tailwindcss/postcss`. Design tokens are CSS variables (`--bg`, `--text`, `--muted`, `--border`, `--accent`, `--danger`) plus component classes (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-text`, `.input`, `.label`, `.card`, `.chip`, `.hatch`), all in `src/index.css`. Pages reference the tokens as `text-[var(--muted)]` and so on. Fonts are Syne (display) and Figtree (body), loaded in `index.html`.
 - **Leftover files**: `tailwind.config.js` is not loaded, because Tailwind v4 needs an `@config` directive, so its `brand` colors don't exist. `src/App.css` is unused Vite boilerplate.
 - **Support page** (`/support`, `pages/Support.tsx`) is public and shows crisis lines. Contacts live in `src/data/supportResources.ts`, keyed by university (matched on email domain) and country (emergency number and national lines). The numbers are safety-critical: check each against its source page before changing it, and bump `LAST_CHECKED`.
