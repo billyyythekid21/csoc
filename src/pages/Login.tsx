@@ -20,8 +20,12 @@ function Login() {
 			const res = await axios.post('/login', form);
 			localStorage.setItem('token', res.data.token);
 			navigate('/');
-		} catch {
-			setError('Wrong email or password.');
+		} catch (err) {
+			if (axios.isAxiosError(err) && err.response?.status === 401) {
+				setError('Wrong email or password.');
+			} else {
+				setError('Something else went wrong with csoc. Check again later.');
+			}
 		} finally {
 			setSubmitting(false);
 		}
