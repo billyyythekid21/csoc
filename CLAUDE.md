@@ -57,7 +57,8 @@ Tokens last one week.
   3. The top 20 are returned.
   4. When the deck is exhausted, the user's "pass" records are deleted so candidates come back; likes are kept.
 - **Mutual matches**: two "like" `MatchRecord`s in opposite directions. `POST /matches/action` sends a push only when the pair first becomes mutual. Icebreakers (`GET /matches/mutual/{id}/icebreaker`) call Gemini `gemini-flash-latest`; the README notes this may switch to Claude.
-- **PATCH handlers** (`/me`, `/events/{id}`) only assign truthy fields, so a field can't be cleared to empty through them.
+- **PATCH handlers** (`/me`, `/events/{id}`) apply only the keys the client sent (`model_dump(exclude_unset=True)`): a missing key is left alone, and `""` clears the field. Event title, location and time can't be cleared.
+- **IDs from URLs or request bodies** go through `parse_id()` before being compared with a UUID column, so a malformed ID gives 404 instead of a Postgres error (500). Emails go through `normalize_email()` (strip + lowercase); lookups use `func.lower(User.email)` so older mixed-case rows still match.
 - **Events are soft-deleted** (`is_deleted`). `GET /events` returns upcoming events only, ranked by embedding similarity to the user when they have an embedding.
 - **Timetable** (`services/timetable.py`): parses an uploaded `.ics`, marks occupied (weekday, hour) blocks, and stores the complement as `Availability` rows. Existing rows are replaced on each upload.
 - **Legacy, unused files**: `backend/database.py`, `models.py`, `news.py` and `scheduler.py` are a separate WhatsApp news bot (SQLite, Twilio, APScheduler). The app does not import them, their dependencies are not in `requirements.txt`, and `.dockerignore` excludes them.
