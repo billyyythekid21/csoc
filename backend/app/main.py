@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from pywebpush import webpush, WebPushException
 from pydantic import BaseModel
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 # Load .env from project root (and backend/) so uvicorn works from either cwd
@@ -137,6 +137,24 @@ class EventCreate(BaseModel):
     tags: str
 
 
+# ===== Helpers =====
+
+
+def parse_id(value: str, what: str) -> uuid.UUID:
+    # User.id and Event.id are UUID columns. Comparing one to a string that
+    # isn't a UUID makes Postgres raise an error, which FastAPI turns into a
+    # 500. A malformed ID can't match anything, so answer 404 instead.
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        raise HTTPException(status_code=404, detail=f"{what} not found")
+
+
+def normalize_email(email: str) -> str:
+    # "Billy@Uni.edu " and "billy@uni.edu" are the same inbox.
+    return email.strip().lower()
+
+
 # ===== Health =====
 
 
@@ -158,14 +176,16 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     # bcrypt's limit is 72 *bytes*, and characters like é or emoji take 2-4 bytes each.
     if len(user.password.encode()) > 72:
         raise HTTPException(status_code=400, detail="Password too long")
-    if db.query(User).filter(User.email == user.email).first():
+    email = normalize_email(user.email)
+    # func.lower also catches accounts made before emails were lowercased
+    if db.query(User).filter(func.lower(User.email) == email).first():
         raise HTTPException(status_code=400, detail="Email already in use")
     if db.query(User).filter(User.username == user.username).first():
         raise HTTPException(status_code=400, detail="Username already taken")
 
     db_user = User(
         username=user.username,
-        email=user.email,
+        email=email,
         hashed_password=hash_password(user.password),
     )
     db.add(db_user)
@@ -180,7 +200,8 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/login")
 def login_user(credentials: UserLogin, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == credentials.email).first()
+    email = normalize_email(credentials.email)
+    user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not verify_password(
         credentials.password, user.hashed_password
     ):
@@ -215,29 +236,10 @@ def update_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # save fields to current user
-    if payload.bio:
-        current_user.bio = payload.bio
-    if payload.location:
-        current_user.location = payload.location
-    if payload.course:
-        current_user.course = payload.course
-    if payload.contact:
-        current_user.contact = payload.contact
-    if payload.interests:
-        current_user.interests = payload.interests
-    if payload.github_username:
-        current_user.github_username = payload.github_username
-    if payload.instagram:
-        current_user.instagram = payload.instagram
-    if payload.facebook:
-        current_user.facebook = payload.facebook
-    if payload.website:
-        current_user.website = payload.website
-    if payload.contact_email:
-        current_user.contact_email = payload.contact_email
-    if payload.discord:
-        current_user.discord = payload.discord
+    # exclude_unset keeps only the keys the client actually sent, so a field
+    # left out of the request is untouched, while one sent as "" is cleared.
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(current_user, field, (value or "").strip() or None)
 
     # embed profile from current user fields
     profile_embedding = embed_profile(
@@ -383,6 +385,12 @@ def match_action(
         raise HTTPException(
             status_code=400, detail="Action must be like or pass"
         )
+
+    # Without this, a made-up to_user_id gets stored, and the match lists later
+    # crash when they look it up as a UUID.
+    target_id = parse_id(payload.to_user_id, "User")
+    if target_id == current_user.id or not db.query(User).filter(User.id == target_id).first():
+        raise HTTPException(status_code=404, detail="User not found")
 
     def other_side_likes_me() -> bool:
         return (
@@ -591,6 +599,10 @@ def rsvp_event(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    event = db.query(Event).filter(Event.id == parse_id(event_id, "Event")).first()
+    if not event or event.is_deleted:
+        raise HTTPException(status_code=404, detail="ERROR: Event not found")
+
     existing = (
         db.query(RSVP)
         .filter(RSVP.event_id == event_id, RSVP.user_id == str(current_user.id))
@@ -700,7 +712,7 @@ def get_icebreaker(
     if client is None:
         raise HTTPException(status_code=503, detail="Icebreakers aren't set up on this server")
 
-    other_user = db.query(User).filter(User.id == user_id).first()
+    other_user = db.query(User).filter(User.id == parse_id(user_id, "User")).first()
     if not other_user:
         raise HTTPException(status_code=404, detail="User not found")
 
@@ -835,7 +847,7 @@ def delete_event(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    event = db.query(Event).filter(Event.id == event_id).first()
+    event = db.query(Event).filter(Event.id == parse_id(event_id, "Event")).first()
 
     if not event:
         raise HTTPException(status_code=404, detail="ERROR: Event not found")
@@ -854,26 +866,24 @@ def update_event(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    event = db.query(Event).filter(Event.id == event_id).first()
+    event = db.query(Event).filter(Event.id == parse_id(event_id, "Event")).first()
 
-    if not event:
+    if not event or event.is_deleted:
         raise HTTPException(status_code=404, detail="ERROR: Event not found")
 
     if event.organizer_id != str(current_user.id):
         raise HTTPException(status_code=403, detail="ERROR: You are not the organiser of this event")
 
-    if payload.title:
-        event.title = payload.title
-    if payload.description:
-        event.description = payload.description
-    if payload.location:
-        event.location = payload.location
-    if payload.starts_at:
-        event.starts_at = payload.starts_at
-    if payload.tags:
-        event.tags = payload.tags
+    # Only keys the client sent (see update_profile). Title, location and time
+    # are required for an event; description and tags may be cleared.
+    updates = payload.model_dump(exclude_unset=True)
+    for field in ("title", "location", "starts_at"):
+        if field in updates and not updates[field]:
+            raise HTTPException(status_code=400, detail=f"{field} can't be empty")
+    for field, value in updates.items():
+        setattr(event, field, value if value is not None else "")
 
-    if payload.title or payload.description or payload.tags:
+    if updates.keys() & {"title", "description", "tags"}:
         event.embedding = embed_text(
         f"{event.title} {event.description} {event.location} {event.tags}"
         )
