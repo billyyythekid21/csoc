@@ -282,6 +282,8 @@ def delete_account(
         PushSubscription.user_id == str(current_user.id)
     ).delete()
 
+    db.query(Availability).filter(Availability.user_id == str(current_user.id)).delete()
+    db.query(Event).filter(Event.organizer_id == str(current_user.id)).update({"is_deleted": True})
     db.delete(current_user)
     db.commit()
     return {"status": "ok"}
