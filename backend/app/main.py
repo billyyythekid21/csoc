@@ -1,12 +1,12 @@
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
+from fastapi import FastAPI, Depends, HTTPException, Request, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from pywebpush import webpush, WebPushException
@@ -27,6 +27,7 @@ from app.models.event import Event
 from app.models.push_subscription import PushSubscription
 from app.models.rsvp import RSVP
 from app.models.availability import Availability
+from app.models.login_attempt import LoginAttempt
 from app.auth import (
     hash_password,
     verify_password,
@@ -198,14 +199,59 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     }
 
 
+# Login rate limits, counted over failed attempts in the last LOGIN_WINDOW.
+# Per email+IP stops someone guessing one account's password; it's keyed on IP
+# too so a stranger can't lock you out of your own account. Per IP alone stops
+# one machine trying many accounts.
+LOGIN_WINDOW = timedelta(minutes=15)
+MAX_FAILS_PER_ACCOUNT = 5
+MAX_FAILS_PER_IP = 30
+
+
+def client_ip(request: Request) -> str:
+    # On Vercel the app sits behind a proxy, so request.client is the proxy.
+    # Vercel sets X-Forwarded-For to the real client IP (it overwrites any value
+    # the client sent). Locally there's no proxy, and the header could be faked,
+    # so only trust it on Vercel.
+    if os.getenv("VERCEL"):
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 @app.post("/login")
-def login_user(credentials: UserLogin, db: Session = Depends(get_db)):
+def login_user(credentials: UserLogin, request: Request, db: Session = Depends(get_db)):
     email = normalize_email(credentials.email)
+    ip = client_ip(request)
+    since = datetime.utcnow() - LOGIN_WINDOW
+
+    recent = db.query(LoginAttempt).filter(LoginAttempt.created_at >= since)
+    if (
+        recent.filter(LoginAttempt.email == email, LoginAttempt.ip == ip).count() >= MAX_FAILS_PER_ACCOUNT
+        or recent.filter(LoginAttempt.ip == ip).count() >= MAX_FAILS_PER_IP
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed attempts. Try again in 15 minutes.",
+            headers={"Retry-After": str(int(LOGIN_WINDOW.total_seconds()))},
+        )
+
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not verify_password(
         credentials.password, user.hashed_password
     ):
+        db.add(LoginAttempt(email=email, ip=ip))
+        # Old rows are no longer counted; tidy them up so the table stays small.
+        db.query(LoginAttempt).filter(
+            LoginAttempt.created_at < datetime.utcnow() - timedelta(days=1)
+        ).delete()
+        db.commit()
         raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    # A successful login clears this account's failures from this IP.
+    db.query(LoginAttempt).filter(LoginAttempt.email == email, LoginAttempt.ip == ip).delete()
+    db.commit()
     token = create_access_token(str(user.id))
     return {"token": token}
 

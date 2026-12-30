@@ -23,6 +23,8 @@ function Login() {
 		} catch (err) {
 			if (axios.isAxiosError(err) && err.response?.status === 401) {
 				setError('Wrong email or password.');
+			} else if (axios.isAxiosError(err) && err.response?.status === 429) {
+				setError('Too many failed attempts. Try again in 15 minutes.');
 			} else {
 				setError('Something else went wrong with csoc. Check again later.');
 			}

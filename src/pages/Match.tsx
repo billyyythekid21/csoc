@@ -29,7 +29,10 @@ function Match() {
 
 	const token = localStorage.getItem('token');
 
-	const load = (course: string) => {
+	// useCallback keeps the same function between renders (until token or
+	// navigate change), so the effect below can depend on it without re-running
+	// on every render.
+	const load = useCallback((course: string) => {
 		setLoading(true);
 		setIndex(0);
 		const url = course
@@ -50,7 +53,7 @@ function Match() {
 				setError(err.response?.status === 400 ? 'profile' : 'other');
 			})
 			.finally(() => setLoading(false));
-	};
+	}, [token, navigate]);
 
 	useEffect(() => {
 		if (!token) {
@@ -58,7 +61,7 @@ function Match() {
 			return;
 		}
 		load('');
-	}, []);
+	}, [token, navigate, load]);
 
 	const current = candidates[index];
 

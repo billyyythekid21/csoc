@@ -111,7 +111,7 @@ function Matches() {
 			.catch(() => {
 				navigate('/login');
 			});
-	}, []);
+	}, [token, navigate]);
 
 	const getOpener = async (userId: string) => {
 		setOpenerLoading((prev) => ({ ...prev, [userId]: true }));

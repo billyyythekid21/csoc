@@ -110,7 +110,7 @@ function Profile() {
 				localStorage.removeItem('token');
 				navigate('/login');
 			});
-	}, []);
+	}, [token, navigate]);
 
 	const handleChange = (
 		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,

@@ -74,7 +74,7 @@ function Home() {
 				setEventTotal(res.data.total);
 			})
 			.catch(() => {});
-	}, []);
+	}, [token, navigate]);
 
 	// After every hook call, so hooks run in the same order on every render.
 	if (!token) return <Landing />;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import AppShell from '../components/AppShell';
@@ -111,7 +111,9 @@ function Events() {
 
 	const token = localStorage.getItem('token');
 
-	const fetchEvents = async () => {
+	// Wrapped in useCallback so it only changes when page (or token/navigate)
+	// changes; the effect below re-runs exactly then, as before.
+	const fetchEvents = useCallback(async () => {
 		try {
 			const meRes = await axios.get('/me', {
 				headers: { Authorization: `Bearer ${token}` },
@@ -147,7 +149,7 @@ function Events() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [token, page, navigate]);
 
 	useEffect(() => {
 		if (!token) {
@@ -155,7 +157,7 @@ function Events() {
 			return;
 		}
 		fetchEvents();
-	}, [page]);
+	}, [token, navigate, fetchEvents]);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
